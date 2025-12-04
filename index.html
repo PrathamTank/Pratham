@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admit It</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            position: relative;
+            color: #333;
+        }
+
+        .math-symbol {
+            position: absolute;
+            opacity: 0.1;
+            font-size: 24px;
+            animation: float 10s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        #admit-button {
+            position: absolute;
+            padding: 20px 40px;
+            font-size: 24px;
+            background-color: #ffb3ba;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        #admit-button:hover {
+            background-color: #ff677d;
+        }
+
+        .floating-text {
+            position: absolute;
+            font-size: 18px;
+            color: #666;
+            opacity: 1;
+            animation: fadeOut 10s forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ffb3ba;
+            animation: fall 3s linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            #admit-button {
+                font-size: 18px;
+                padding: 15px 30px;
+            }
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="background">
+        <!-- Floating math symbols -->
+        <div class="math-symbol" style="left: 10%; animation-delay: 0s;">+</div>
+        <div class="math-symbol" style="left: 20%; animation-delay: 1s;">-</div>
+        <div class="math-symbol" style="left: 30%; animation-delay: 2s;">×</div>
+        <div class="math-symbol" style="left: 40%; animation-delay: 3s;">÷</div>
+        <div class="math-symbol" style="left: 50%; animation-delay: 4s;">+</div>
+        <div class="math-symbol" style="left: 60%; animation-delay: 5s;">-</div>
+        <div class="math-symbol" style="left: 70%; animation-delay: 6s;">×</div>
+        <div class="math-symbol" style="left: 80%; animation-delay: 7s;">÷</div>
+        <div class="math-symbol" style="left: 90%; animation-delay: 8s;">+</div>
+    </div>
+
+    <button id="admit-button">Admit It You're bad</button>
+
+    <div id="modal">
+        <div class="modal-content">
+            <h2>Haha, took you long enough.</h2>
+            <p>I’ll admit something:<br>You’re fun to argue with.</p>
+            <p style="font-size: 14px; color: #666;">Now go study 😄</p>
+        </div>
+    </div>
+
+    <script>
+        const button = document.getElementById('admit-button');
+        const modal = document.getElementById('modal');
+        const oneLiners = [
+            "Admit? You? Never.",
+            "Do better.",
+            "Bold move, 0% success.",
+            "1% good persona detected.",
+            "Don’t flatter yourself.",
+            "Too slow, as usual.",
+            "This is why maths betrays you.",
+            "Even CPI makes more sense than you.",
+            "Pick me? never.",
+            "Still overthinking, huh?",
+            "Agreeing? ok.",
+            "Your comebacks are buffering…",
+            "You talk big for someone who hates admitting things.",
+            "18 years of training for this?",
+            "Master of chaos, zero logic.",
+            "You do realize I’m winning, right?",
+            "Admit it once, ego won’t die.",
+            "This is harder than DS for you, isn’t it?",
+            "Not even your ‘ahammmm’ can save you here.",
+            "Almost there… but not really.",
+            "Use my tactics in the right place, remember?",
+            "This isn’t your blocklist, you can click.",
+            "You roast well, admit badly.",
+            "Delusional level: max.",
+            "You vs button: 0–25."
+        ];
+
+        let usedTexts = [];
+        let escapeCount = 0;
+        const maxEscapes = 15;
+
+        let isMoving = false; // debounce
+
+        function getRandomText() {
+            let available = oneLiners.filter(text => !usedTexts.includes(text));
+            if (available.length === 0) {
+                usedTexts = [];
+                available = oneLiners;
+            }
+            const randomIndex = Math.floor(Math.random() * available.length);
+            const selected = available[randomIndex];
+            usedTexts.push(selected);
+            return selected;
+        }
+
+        function showEndModal() {
+            modal.style.display = 'flex';
+            // Simple confetti
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                document.body.appendChild(confetti);
+                setTimeout(() => document.body.removeChild(confetti), 3000);
+            }
+        }
+
+        function moveButton() {
+            if (escapeCount >= maxEscapes || isMoving) return;
+
+            isMoving = true;
+
+            // Remove existing floating texts so they don't overlap unreadably
+            document.querySelectorAll('.floating-text').forEach(el => el.remove());
+
+            const rect = button.getBoundingClientRect();
+            const text = document.createElement('div');
+            text.className = 'floating-text';
+            text.textContent = getRandomText();
+
+            // Initial position near button
+            text.style.left = rect.left + 'px';
+            text.style.top = rect.top + 'px';
+            document.body.appendChild(text);
+
+            // Keep text inside viewport
+            const padding = 10;
+            const textRect = text.getBoundingClientRect();
+            let textX = rect.left;
+            let textY = rect.top - textRect.height - 8; // above button
+
+            if (textY < padding) {
+                textY = rect.bottom + 8; // below button if above goes out
+            }
+
+            if (textX < padding) textX = padding;
+            if (textX + textRect.width > window.innerWidth - padding) {
+                textX = window.innerWidth - textRect.width - padding;
+            }
+
+            if (textY < padding) textY = padding;
+            if (textY + textRect.height > window.innerHeight - padding) {
+                textY = window.innerHeight - textRect.height - padding;
+            }
+
+            text.style.left = textX + 'px';
+            text.style.top = textY + 'px';
+
+            setTimeout(() => {
+                if (text.parentNode) text.parentNode.removeChild(text);
+            }, 10000);
+
+            const newX = Math.random() * (window.innerWidth - button.offsetWidth);
+            const newY = Math.random() * (window.innerHeight - button.offsetHeight);
+            button.style.left = newX + 'px';
+            button.style.top = newY + 'px';
+
+            escapeCount++;
+
+            setTimeout(() => {
+                isMoving = false;
+            }, 150);
+        }
+
+        function positionButtonCenter() {
+            const centerX = (window.innerWidth / 2) - (button.offsetWidth / 2);
+            const centerY = (window.innerHeight / 2) - (button.offsetHeight / 2);
+            button.style.left = centerX + 'px';
+            button.style.top = centerY + 'px';
+        }
+
+        positionButtonCenter();
+
+        const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+        if (isTouchDevice) {
+            button.addEventListener('touchstart', (e) => {
+                if (escapeCount < maxEscapes) {
+                    // While still escaping, prevent normal click and move
+                    e.preventDefault();
+                    moveButton();
+                } else {
+                    // After max escapes, show modal directly on touch
+                    showEndModal();
+                }
+            }, { passive: false });
+        } else {
+            // Desktop: hover + mousedown
+            button.addEventListener('mouseenter', moveButton);
+            button.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                if (escapeCount < maxEscapes) {
+                    moveButton();
+                }
+            });
+        }
+
+        // Click handler (mainly for desktop; mobile handled in touchstart)
+        button.addEventListener('click', () => {
+            if (escapeCount >= maxEscapes) {
+                showEndModal();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (escapeCount === 0) {
+                positionButtonCenter();
+            }
+        });
+    </script>
+</body>
+</html>
